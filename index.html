@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interpreting Truth Values of Symbolic Propositions</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 28px 18px 48px;
+      background: radial-gradient(circle at top left, #18181b, #09090b 55%, #000000 100%);
+      color: #f4f4f5;
+      line-height: 1.55;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(12px);
+      color: #e4e4e7;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      background: radial-gradient(circle, #3f3f46, #18181b);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateX(-3px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-hint {
+      font-size: 12px;
+      color: #a1a1aa;
+      background: rgba(24, 24, 27, 0.7);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Dark Glassmorphic Card */
+    .card {
+      background: rgba(20, 20, 23, 0.88);
+      backdrop-filter: blur(12px);
+      width: 100%;
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.75);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge-logic {
+      display: inline-block;
+      background: radial-gradient(circle, #3f3f46, #27272a);
+      color: #f4f4f5;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 10px;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .badge-logic {
+      transform: scale(1.04);
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #a1a1aa;
+      margin-top: 6px;
+      max-width: 550px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Truth Value Model Banner */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .model-box {
+      background: rgba(9, 9, 11, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+
+    .model-box:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: radial-gradient(circle at top, #27272a, #121215);
+      transform: translateY(-2px);
+    }
+
+    .model-info strong {
+      display: block;
+      font-size: 14px;
+      color: #f4f4f5;
+    }
+
+    .model-info span {
+      font-size: 12.5px;
+      color: #a1a1aa;
+    }
+
+    /* Interactive Live Trace Controls */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: #a1a1aa;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      background: rgba(9, 9, 11, 0.75);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .input-group:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: radial-gradient(circle at top, #27272a, #121215);
+      transform: translateY(-2px);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #f4f4f5;
+      background: #18181b;
+      border: 1.5px solid #3f3f46;
+      border-radius: 8px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    select:hover,
+    select:focus {
+      border-color: #a1a1aa;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Live Symbolic Step-by-Step Evaluation Panel */
+    .trace-panel {
+      background: #09090b;
+      color: #e4e4e7;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 13px;
+      border: 1px solid #27272a;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .trace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #27272a;
+      font-size: 12px;
+      color: #71717a;
+    }
+
+    .trace-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .trace-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .trace-dots span:nth-child(1) { background: #ef4444; }
+    .trace-dots span:nth-child(2) { background: #eab308; }
+    .trace-dots span:nth-child(3) { background: #22c55e; }
+
+    .trace-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trace-line:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sym-label { color: #a1a1aa; font-weight: 600; }
+    .sym-expr { color: #f4f4f5; }
+    .sym-op { color: #d4d4d8; font-weight: 700; }
+    .res-true { color: #4ade80; font-weight: 700; }
+    .res-false { color: #f87171; font-weight: 700; }
+    .sym-note { color: #71717a; font-size: 12px; }
+
+    /* Operator Breakdown Cards */
+    .op-card {
+      background: rgba(20, 20, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .op-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
+    }
+
+    .op-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .op-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .op-name {
+      font-weight: 700;
+      font-size: 17px;
+      color: #ffffff;
+    }
+
+    .op-symbol {
+      font-size: 13px;
+      color: #e4e4e7;
+      font-weight: 700;
+      font-family: monospace;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .logic-rule-pill {
+      font-size: 12px;
+      font-weight: 600;
+      background: #09090b;
+      color: #d4d4d8;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid #27272a;
+    }
+
+    .op-explanation {
+      font-size: 14px;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+
+    .op-explanation strong {
+      color: #ffffff;
+    }
+
+    .example-box {
+      background: rgba(9, 9, 11, 0.7);
+      border-left: 3px solid #71717a;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #a1a1aa;
+      margin-bottom: 16px;
+    }
+
+    .example-box strong {
+      color: #f4f4f5;
+    }
+
+    /* Compact Truth Table */
+    .truth-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #27272a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 13.5px;
+      background: #121215;
+    }
+
+    th {
+      background: #18181b;
+      color: #a1a1aa;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-bottom: 1px solid #27272a;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #1f1f23;
+      color: #e4e4e7;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background: #1f1f24;
+    }
+
+    tbody tr.active-row {
+      background: radial-gradient(circle at center, #27272a, #18181b);
+      outline: 1.5px solid #a1a1aa;
+      outline-offset: -1.5px;
+    }
+
+    tbody tr.active-row td:first-child::before {
+      content: "▶ ";
+      color: #f4f4f5;
+      font-size: 11px;
+    }
+
+    /* True / False Pills (Same semantic green/red colors as original) */
+    .val-pill {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      min-width: 82px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    tr:hover .val-pill {
+      transform: scale(1.05);
+    }
+
+    .val-true {
+      background: radial-gradient(circle, #dcfce7, #86efac);
+      color: #14532d;
+      border: 1px solid #4ade80;
+    }
+
+    .val-false {
+      background: radial-gradient(circle, #fee2e2, #fca5a5);
+      color: #7f1d1d;
+      border: 1px solid #f87171;
+    }
+
+    /* Footer CTA */
+    .footer-cta {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: radial-gradient(circle, #3f3f46, #18181b);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+      transition: all 0.25s ease;
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.8);
+    }
+
+    @media (max-width: 520px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+      .card, .op-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Navigation -->
+    <div class="top-nav">
+      <a href="index.html" class="nav-btn">← Back to Interpreter</a>
+      <span class="nav-hint">Tip: Click any truth table row to test it live!</span>
+    </div>
+
+    <!-- Intro Card -->
+    <div class="card">
+      <div class="header">
+        <span class="badge-logic">SYMBOLIC LOGIC GUIDE</span>
+        <h1>Interpreting Truth Values of Symbolic Propositions</h1>
+        <p class="subtitle">
+          In propositional logic, every statement (proposition) has a clear truth value. Logical connectives combine simple statements into compound propositions whose truth depends on their parts.
+        </p>
+      </div>
+
+      <div class="model-grid">
+        <div class="model-box">
+          <div class="model-info">
+            <strong>True (T)</strong>
+            <span>Statement holds / is factually valid</span>
+          </div>
+          <span class="val-pill val-true">True (T)</span>
+        </div>
+
+        <div class="model-box">
+          <div class="model-info">
+            <strong>False (F)</strong>
+            <span>Statement does not hold / is invalid</span>
+          </div>
+          <span class="val-pill val-false">False (F)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Live Truth Value Simulator -->
+    <div class="card" id="sandbox">
+      <div class="section-title">Interactive Truth Value Simulator</div>
+      <p class="section-desc">
+        Select truth values for propositions <strong>P</strong> and <strong>Q</strong> below (or click any row in the tables below) to see how each logical connective evaluates.
+      </p>
+
+      <div class="controls">
+        <div class="input-group">
+          <label for="sim-p">Proposition P</label>
+          <select id="sim-p" onchange="updateSimulator()">
+            <option value="true">True (T)</option>
+            <option value="false">False (F)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="sim-q">Proposition Q</label>
+          <select id="sim-q" onchange="updateSimulator()">
+            <option value="true">True (T)</option>
+            <option value="false">False (F)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="trace-panel" id="trace-output"></div>
+    </div>
+
+    <!-- 1. Negation (~P) -->
+    <div class="op-card">
+      <div class="op-top">
+        <div class="op-title-group">
+          <span class="op-name">1. Negation (NOT)</span>
+          <span class="op-symbol">~P</span>
+        </div>
+        <span class="logic-rule-pill">Reverses truth value</span>
+      </div>
+      <p class="op-explanation">
+        <strong>How to interpret it:</strong> Negation denies or reverses the truth value of a single proposition. If <strong>P</strong> is True, then <strong>~P</strong> ("not P") is False, and vice versa.
+      </p>
+      <div class="example-box">
+        <strong>Example:</strong> If <em>P = "Today is Monday" (True)</em>, then <em>~P = "Today is NOT Monday" (False)</em>.
+      </div>
+      <div class="truth-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>P</th>
+              <th>~P (Not P)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-p="true" onclick="selectRow(true, null)">
+              <td>True (T)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" onclick="selectRow(false, null)">
+              <td>False (F)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Conjunction (P ∧ Q) -->
+    <div class="op-card">
+      <div class="op-top">
+        <div class="op-title-group">
+          <span class="op-name">2. Conjunction (AND)</span>
+          <span class="op-symbol">P ∧ Q</span>
+        </div>
+        <span class="logic-rule-pill">True only when both are True</span>
+      </div>
+      <p class="op-explanation">
+        <strong>How to interpret it:</strong> A conjunction joins two statements with "and." It is <strong>True only when both</strong> <strong>P</strong> and <strong>Q</strong> are True. If either one is False, the entire compound statement becomes False.
+      </p>
+      <div class="example-box">
+        <strong>Example:</strong> <em>"I studied for the exam (P) <strong>AND</strong> I passed the test (Q)."</em> Both must happen for the full claim to be true.
+      </div>
+      <div class="truth-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>P</th>
+              <th>Q</th>
+              <th>P ∧ Q (P and Q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-p="true" data-q="true" onclick="selectRow(true, true)">
+              <td>True (T)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="true" data-q="false" onclick="selectRow(true, false)">
+              <td>True (T)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" data-q="true" onclick="selectRow(false, true)">
+              <td>False (F)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" data-q="false" onclick="selectRow(false, false)">
+              <td>False (F)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Disjunction (P ∨ Q) -->
+    <div class="op-card">
+      <div class="op-top">
+        <div class="op-title-group">
+          <span class="op-name">3. Disjunction (OR)</span>
+          <span class="op-symbol">P ∨ Q</span>
+        </div>
+        <span class="logic-rule-pill">True if at least one is True</span>
+      </div>
+      <p class="op-explanation">
+        <strong>How to interpret it:</strong> Inclusive disjunction joins two statements with "or." It is <strong>True whenever at least one</strong> proposition is True (including when both are True). It is False only when both <strong>P</strong> and <strong>Q</strong> are False.
+      </p>
+      <div class="example-box">
+        <strong>Example:</strong> <em>"You can enter with a student ID (P) <strong>OR</strong> a library pass (Q)."</em> Having either one—or both—lets you enter.
+      </div>
+      <div class="truth-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>P</th>
+              <th>Q</th>
+              <th>P ∨ Q (P or Q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-p="true" data-q="true" onclick="selectRow(true, true)">
+              <td>True (T)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="true" data-q="false" onclick="selectRow(true, false)">
+              <td>True (T)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="false" data-q="true" onclick="selectRow(false, true)">
+              <td>False (F)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="false" data-q="false" onclick="selectRow(false, false)">
+              <td>False (F)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Conditional / Implication (P → Q) -->
+    <div class="op-card">
+      <div class="op-top">
+        <div class="op-title-group">
+          <span class="op-name">4. Conditional / Implication (If...Then)</span>
+          <span class="op-symbol">P → Q</span>
+        </div>
+        <span class="logic-rule-pill">False only when T → F</span>
+      </div>
+      <p class="op-explanation">
+        <strong>How to interpret it:</strong> Read as <em>"If P, then Q."</em> Think of it as a promise: if the condition <strong>P</strong> happens, the result <strong>Q</strong> must follow. The statement is <strong>False only when P is True and Q is False</strong> (a broken promise). If <strong>P</strong> is False, the promise is never broken, so it defaults to True.
+      </p>
+      <div class="example-box">
+        <strong>Example:</strong> <em>"If it rains (P), then the ground gets wet (Q)."</em> Only if it rains and the ground stays dry is the rule false.
+      </div>
+      <div class="truth-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>P (Hypothesis)</th>
+              <th>Q (Conclusion)</th>
+              <th>P → Q (If P, then Q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-p="true" data-q="true" onclick="selectRow(true, true)">
+              <td>True (T)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="true" data-q="false" onclick="selectRow(true, false)">
+              <td>True (T)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" data-q="true" onclick="selectRow(false, true)">
+              <td>False (F)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="false" data-q="false" onclick="selectRow(false, false)">
+              <td>False (F)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. Biconditional (P ↔ Q) -->
+    <div class="op-card">
+      <div class="op-top">
+        <div class="op-title-group">
+          <span class="op-name">5. Biconditional (If and Only If)</span>
+          <span class="op-symbol">P ↔ Q</span>
+        </div>
+        <span class="logic-rule-pill">True when both values match</span>
+      </div>
+      <p class="op-explanation">
+        <strong>How to interpret it:</strong> Read as <em>"P if and only if Q."</em> It expresses logical equivalence—both propositions must share the <strong>exact same truth value</strong> (both True or both False). If one is True and the other is False, the biconditional is False.
+      </p>
+      <div class="example-box">
+        <strong>Example:</strong> <em>"A triangle is equilateral (P) <strong>if and only if</strong> all three sides are equal (Q)."</em> Both statements are always true together or false together.
+      </div>
+      <div class="truth-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>P</th>
+              <th>Q</th>
+              <th>P ↔ Q (P iff Q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-p="true" data-q="true" onclick="selectRow(true, true)">
+              <td>True (T)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+            <tr data-p="true" data-q="false" onclick="selectRow(true, false)">
+              <td>True (T)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" data-q="true" onclick="selectRow(false, true)">
+              <td>False (F)</td>
+              <td>True (T)</td>
+              <td><span class="val-pill val-false">False (F)</span></td>
+            </tr>
+            <tr data-p="false" data-q="false" onclick="selectRow(false, false)">
+              <td>False (F)</td>
+              <td>False (F)</td>
+              <td><span class="val-pill val-true">True (T)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Return Button -->
+    <div class="footer-cta">
+      <a href="index.html" class="cta-primary">← Return to Logic Interpreter</a>
+    </div>
+  </div>
+
+  <script>
+    function selectRow(pVal, qVal) {
+      document.getElementById('sim-p').value = String(pVal);
+      if (qVal !== null) {
+        document.getElementById('sim-q').value = String(qVal);
+      }
+      updateSimulator();
+    }
+
+    function formatBool(val) {
+      return val
+        ? '<span class="res-true">True (T)</span>'
+        : '<span class="res-false">False (F)</span>';
+    }
+
+    function updateSimulator() {
+      const p = document.getElementById('sim-p').value === 'true';
+      const q = document.getElementById('sim-q').value === 'true';
+
+      const notP = !p;
+      const andPQ = p && q;
+      const orPQ = p || q;
+      const impPQ = (!p) || q;
+      const bicPQ = p === q;
+
+      const pText = p ? 'T' : 'F';
+      const qText = q ? 'T' : 'F';
+
+      // Update live symbolic evaluation panel
+      document.getElementById('trace-output').innerHTML = `
+        <div class="trace-header">
+          <div class="trace-dots"><span></span><span></span><span></span></div>
+          <span>Symbolic Proposition Live Evaluation</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Given:</span> <span class="sym-expr">P = ${p ? 'True (T)' : 'False (F)'}, Q = ${q ? 'True (T)' : 'False (F)'}</span></span>
+          <span class="sym-note">Current Truth Assignment</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Negation</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ <span class="sym-op">~</span>${pText}</span>
+          <span>= ${formatBool(notP)}</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Conjunction</span> &nbsp;&nbsp;&nbsp;→ ${pText} <span class="sym-op">∧</span> ${qText}</span>
+          <span>= ${formatBool(andPQ)}</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Disjunction</span> &nbsp;&nbsp;&nbsp;→ ${pText} <span class="sym-op">∨</span> ${qText}</span>
+          <span>= ${formatBool(orPQ)}</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Conditional</span> &nbsp;&nbsp;&nbsp;→ ${pText} <span class="sym-op">→</span> ${qText}</span>
+          <span>= ${formatBool(impPQ)}</span>
+        </div>
+        <div class="trace-line">
+          <span><span class="sym-label">Biconditional</span> &nbsp;→ ${pText} <span class="sym-op">↔</span> ${qText}</span>
+          <span>= ${formatBool(bicPQ)}</span>
+        </div>
+      `;
+
+      // Highlight matching rows across all truth tables
+      document.querySelectorAll('tbody tr').forEach(row => {
+        const rowP = row.getAttribute('data-p') === 'true';
+        const rowQAttr = row.getAttribute('data-q');
+
+        if (rowQAttr === null) {
+          row.classList.toggle('active-row', rowP === p);
+        } else {
+          const rowQ = rowQAttr === 'true';
+          row.classList.toggle('active-row', rowP === p && rowQ === q);
+        }
+      });
+    }
+
+    // Initialize on load
+    updateSimulator();
+  </script>
+</body>
+</html>
