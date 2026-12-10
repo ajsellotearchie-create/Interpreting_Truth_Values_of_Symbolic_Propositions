@@ -18,18 +18,111 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 28px 18px 48px;
-      background: radial-gradient(circle at top left, #18181b, #09090b 55%, #000000 100%);
+      padding: 32px 18px 60px;
+      background-color: #030305;
       color: #f4f4f5;
-      line-height: 1.55;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Obsidian Background & Moving Orbs */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #121216 0%, #050507 55%, #000000 100%);
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridDrift 35s linear infinite;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9) 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9) 20%, transparent 75%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 460px;
+      height: 460px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28), rgba(24, 24, 27, 0));
+      animation: orbFloatOne 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 520px;
+      height: 520px;
+      bottom: -150px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.2), rgba(24, 24, 27, 0));
+      animation: orbFloatTwo 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 380px;
+      height: 380px;
+      top: 42%;
+      left: 55%;
+      background: radial-gradient(circle, rgba(161, 161, 170, 0.14), rgba(24, 24, 27, 0));
+      animation: orbFloatThree 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(48px, 48px); }
+    }
+
+    @keyframes orbFloatOne {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 70px) scale(1.15); }
+    }
+
+    @keyframes orbFloatTwo {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-100px, -80px) scale(1.2); }
+    }
+
+    @keyframes orbFloatThree {
+      0% { transform: translate(-50%, -50%) scale(0.95); }
+      100% { transform: translate(-30%, -65%) scale(1.15); }
+    }
+
+    /* Gentle Floating Animations */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.12); }
+      50% { box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.18); }
     }
 
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
+      position: relative;
+      z-index: 1;
     }
 
     /* Top Navigation Bar */
@@ -38,95 +131,183 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    /* Enhanced Interactive Buttons */
+    .nav-btn,
+    .cta-primary {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      background: linear-gradient(145deg, rgba(39, 39, 42, 0.9), rgba(15, 15, 18, 0.95));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f4f4f5;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.3s ease,
+                  border-color 0.3s ease,
+                  background 0.3s ease;
     }
 
     .nav-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      background: rgba(24, 24, 27, 0.85);
-      backdrop-filter: blur(12px);
-      color: #e4e4e7;
-      font-weight: 600;
       font-size: 13.5px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      transition: all 0.25s ease;
+      padding: 10px 18px;
+    }
+
+    .cta-primary {
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 14px 28px;
+      animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+
+    /* Shimmer sweep on buttons */
+    .nav-btn::before,
+    .cta-primary::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.18),
+        transparent
+      );
+      transition: left 0.55s ease;
+    }
+
+    .nav-btn:hover::before,
+    .cta-primary:hover::before {
+      left: 130%;
+    }
+
+    .nav-btn .arrow,
+    .cta-primary .arrow {
+      display: inline-block;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .nav-btn:hover {
-      background: radial-gradient(circle, #3f3f46, #18181b);
+      border-color: rgba(255, 255, 255, 0.38);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateX(-3px);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-btn:hover .arrow,
+    .cta-primary:hover .arrow {
+      transform: translateX(-4px);
+    }
+
+    .cta-primary:hover {
+      animation-play-state: paused;
+      transform: translateY(-4px) scale(1.03);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.9), 0 0 26px rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-btn:active,
+    .cta-primary:active {
+      transform: scale(0.97);
     }
 
     .nav-hint {
       font-size: 12px;
       color: #a1a1aa;
-      background: rgba(24, 24, 27, 0.7);
-      padding: 6px 12px;
+      background: rgba(18, 18, 21, 0.75);
+      backdrop-filter: blur(10px);
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
 
-    /* Dark Glassmorphic Card */
-    .card {
-      background: rgba(20, 20, 23, 0.88);
-      backdrop-filter: blur(12px);
+    /* Dark Glassmorphic Cards with Subtle Top Specular Edge */
+    .card,
+    .op-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(24, 24, 28, 0.82) 0%, rgba(11, 11, 14, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       width: 100%;
-      padding: 28px;
-      border-radius: 20px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      padding: 30px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.35s ease;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.75);
+    .hero-float {
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    .hero-float:hover {
+      animation-play-state: paused;
+    }
+
+    .card:hover,
+    .op-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.88),
+        0 0 30px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .badge-logic {
       display: inline-block;
-      background: radial-gradient(circle, #3f3f46, #27272a);
+      background: radial-gradient(circle, #3f3f46, #18181b);
       color: #f4f4f5;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 13px;
+      padding: 5px 14px;
       border-radius: 999px;
-      letter-spacing: 0.8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      margin-bottom: 10px;
-      transition: transform 0.2s ease;
+      letter-spacing: 1.1px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 12px;
+      animation: badgePulse 4s infinite ease-in-out;
+      transition: transform 0.25s ease;
     }
 
     .card:hover .badge-logic {
-      transform: scale(1.04);
+      transform: scale(1.05);
     }
 
     h1 {
-      font-size: 24px;
-      color: #ffffff;
-      font-weight: 700;
+      font-size: 26px;
+      background: linear-gradient(180deg, #ffffff 20%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      letter-spacing: -0.4px;
     }
 
     .subtitle {
-      font-size: 14px;
+      font-size: 14.5px;
       color: #a1a1aa;
-      margin-top: 6px;
-      max-width: 550px;
+      margin-top: 8px;
+      max-width: 570px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -134,33 +315,34 @@
     /* Truth Value Model Banner */
     .model-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
     }
 
     .model-box {
-      background: rgba(9, 9, 11, 0.75);
+      background: rgba(7, 7, 9, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 15px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      transition: all 0.25s ease;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .model-box:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: radial-gradient(circle at top, #27272a, #121215);
-      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.24);
+      background: radial-gradient(circle at top left, rgba(39, 39, 42, 0.85), rgba(12, 12, 15, 0.95));
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
     }
 
     .model-info strong {
       display: block;
-      font-size: 14px;
-      color: #f4f4f5;
+      font-size: 14.5px;
+      color: #ffffff;
     }
 
     .model-info span {
@@ -170,19 +352,33 @@
 
     /* Interactive Live Trace Controls */
     .section-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       color: #ffffff;
       margin-bottom: 4px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      animation: liveBlink 2s infinite ease-in-out;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
     .section-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       color: #a1a1aa;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .controls {
@@ -193,36 +389,38 @@
     }
 
     .input-group {
-      background: rgba(9, 9, 11, 0.75);
-      padding: 12px;
-      border-radius: 12px;
+      background: rgba(7, 7, 9, 0.8);
+      padding: 14px;
+      border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+      transition: all 0.25s ease;
     }
 
     .input-group:hover {
       border-color: rgba(255, 255, 255, 0.25);
-      background: radial-gradient(circle at top, #27272a, #121215);
+      background: radial-gradient(circle at top, rgba(39, 39, 42, 0.7), rgba(10, 10, 12, 0.95));
       transform: translateY(-2px);
     }
 
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: #d4d4d8;
-      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a1a1aa;
+      margin-bottom: 7px;
     }
 
     select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 12px;
       font-size: 14.5px;
       font-weight: 600;
       color: #f4f4f5;
-      background: #18181b;
+      background: #141417;
       border: 1.5px solid #3f3f46;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       outline: none;
       transition: all 0.2s ease;
@@ -230,29 +428,30 @@
 
     select:hover,
     select:focus {
-      border-color: #a1a1aa;
+      border-color: #d4d4d8;
+      background: #1c1c21;
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
     }
 
     /* Live Symbolic Step-by-Step Evaluation Panel */
     .trace-panel {
-      background: #09090b;
+      background: #060608;
       color: #e4e4e7;
-      border-radius: 14px;
-      padding: 16px 18px;
+      border-radius: 16px;
+      padding: 18px 20px;
       font-family: 'Consolas', 'Fira Code', monospace;
-      font-size: 13px;
-      border: 1px solid #27272a;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+      font-size: 13.5px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.85);
     }
 
     .trace-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 10px;
-      border-bottom: 1px solid #27272a;
+      border-bottom: 1px solid #1f1f23;
       font-size: 12px;
       color: #71717a;
     }
@@ -275,88 +474,74 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
-      border-radius: 6px;
-      transition: background 0.2s ease;
+      padding: 7px 10px;
+      border-radius: 8px;
+      transition: background 0.2s ease, transform 0.2s ease;
       gap: 8px;
       flex-wrap: wrap;
     }
 
     .trace-line:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(3px);
     }
 
     .sym-label { color: #a1a1aa; font-weight: 600; }
     .sym-expr { color: #f4f4f5; }
-    .sym-op { color: #d4d4d8; font-weight: 700; }
-    .res-true { color: #4ade80; font-weight: 700; }
-    .res-false { color: #f87171; font-weight: 700; }
+    .sym-op { color: #e4e4e7; font-weight: 700; }
+    .res-true { color: #4ade80; font-weight: 700; text-shadow: 0 0 10px rgba(74, 222, 128, 0.25); }
+    .res-false { color: #f87171; font-weight: 700; text-shadow: 0 0 10px rgba(248, 113, 113, 0.25); }
     .sym-note { color: #71717a; font-size: 12px; }
 
     /* Operator Breakdown Cards */
-    .op-card {
-      background: rgba(20, 20, 23, 0.88);
-      backdrop-filter: blur(12px);
-      border-radius: 20px;
-      padding: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-
-    .op-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
-    }
-
     .op-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .op-title-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .op-name {
       font-weight: 700;
-      font-size: 17px;
+      font-size: 17.5px;
       color: #ffffff;
     }
 
     .op-symbol {
-      font-size: 13px;
-      color: #e4e4e7;
+      font-size: 13.5px;
+      color: #f4f4f5;
       font-weight: 700;
       font-family: monospace;
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      padding: 2px 9px;
-      border-radius: 6px;
+      background: linear-gradient(145deg, #27272a, #18181b);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 
     .logic-rule-pill {
       font-size: 12px;
       font-weight: 600;
-      background: #09090b;
+      background: rgba(9, 9, 11, 0.85);
       color: #d4d4d8;
-      padding: 5px 12px;
-      border-radius: 8px;
-      border: 1px solid #27272a;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .op-explanation {
-      font-size: 14px;
+      font-size: 14.5px;
       color: #d4d4d8;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .op-explanation strong {
@@ -364,13 +549,13 @@
     }
 
     .example-box {
-      background: rgba(9, 9, 11, 0.7);
-      border-left: 3px solid #71717a;
-      padding: 10px 14px;
-      border-radius: 0 10px 10px 0;
-      font-size: 13px;
+      background: rgba(7, 7, 9, 0.78);
+      border-left: 3px solid #a1a1aa;
+      padding: 11px 15px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
       color: #a1a1aa;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .example-box strong {
@@ -380,8 +565,9 @@
     /* Compact Truth Table */
     .truth-table-wrap {
       overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid #27272a;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
     table {
@@ -389,20 +575,21 @@
       border-collapse: collapse;
       text-align: center;
       font-size: 13.5px;
-      background: #121215;
+      background: #0c0c0f;
     }
 
     th {
-      background: #18181b;
+      background: #141418;
       color: #a1a1aa;
       font-weight: 700;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid #27272a;
+      letter-spacing: 0.3px;
     }
 
     td {
-      padding: 8px 12px;
-      border-bottom: 1px solid #1f1f23;
+      padding: 9px 12px;
+      border-bottom: 1px solid #18181c;
       color: #e4e4e7;
       font-weight: 500;
       transition: background 0.2s ease;
@@ -414,102 +601,93 @@
 
     tbody tr {
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
+      transition: background 0.2s ease;
     }
 
     tbody tr:hover {
-      background: #1f1f24;
+      background: #18181d;
     }
 
     tbody tr.active-row {
-      background: radial-gradient(circle at center, #27272a, #18181b);
-      outline: 1.5px solid #a1a1aa;
+      background: radial-gradient(circle at center, #27272a, #141418);
+      outline: 1.5px solid rgba(255, 255, 255, 0.35);
       outline-offset: -1.5px;
     }
 
     tbody tr.active-row td:first-child::before {
       content: "▶ ";
-      color: #f4f4f5;
+      color: #ffffff;
       font-size: 11px;
     }
 
-    /* True / False Pills (Same semantic green/red colors as original) */
+    /* True / False Pills */
     .val-pill {
       display: inline-block;
       font-weight: 700;
       font-size: 12.5px;
-      padding: 3px 12px;
+      padding: 3px 13px;
       border-radius: 999px;
-      min-width: 82px;
+      min-width: 84px;
       text-align: center;
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     tr:hover .val-pill {
-      transform: scale(1.05);
+      transform: scale(1.06);
     }
 
     .val-true {
       background: radial-gradient(circle, #dcfce7, #86efac);
       color: #14532d;
       border: 1px solid #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.18);
     }
 
     .val-false {
       background: radial-gradient(circle, #fee2e2, #fca5a5);
       color: #7f1d1d;
       border: 1px solid #f87171;
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.18);
     }
 
     /* Footer CTA */
     .footer-cta {
       text-align: center;
-      padding: 10px 0;
+      padding: 14px 0 6px;
     }
 
-    .cta-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      background: radial-gradient(circle, #3f3f46, #18181b);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 12px 24px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-      transition: all 0.25s ease;
-    }
-
-    .cta-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-      border-color: rgba(255, 255, 255, 0.4);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.8);
-    }
-
-    @media (max-width: 520px) {
+    @media (max-width: 540px) {
       .controls {
         grid-template-columns: 1fr;
       }
       .card, .op-card {
-        padding: 20px;
+        padding: 22px 18px;
+      }
+      h1 {
+        font-size: 22px;
       }
     }
   </style>
 </head>
 <body>
 
+  <!-- Animated Obsidian Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
   <div class="container">
     <!-- Top Navigation -->
     <div class="top-nav">
-      <a href="index.html" class="nav-btn">← Back to Interpreter</a>
+      <a href="index.html" class="nav-btn"><span class="arrow">←</span> Back to Interpreter</a>
       <span class="nav-hint">Tip: Click any truth table row to test it live!</span>
     </div>
 
-    <!-- Intro Card -->
-    <div class="card">
+    <!-- Intro Card (Floating) -->
+    <div class="card hero-float">
       <div class="header">
         <span class="badge-logic">SYMBOLIC LOGIC GUIDE</span>
         <h1>Interpreting Truth Values of Symbolic Propositions</h1>
@@ -539,7 +717,7 @@
 
     <!-- Interactive Live Truth Value Simulator -->
     <div class="card" id="sandbox">
-      <div class="section-title">Interactive Truth Value Simulator</div>
+      <div class="section-title"><span class="live-dot"></span> Interactive Truth Value Simulator</div>
       <p class="section-desc">
         Select truth values for propositions <strong>P</strong> and <strong>Q</strong> below (or click any row in the tables below) to see how each logical connective evaluates.
       </p>
@@ -802,9 +980,9 @@
       </div>
     </div>
 
-    <!-- Bottom Return Button -->
+    <!-- Bottom Return Button (Floating) -->
     <div class="footer-cta">
-      <a href="index.html" class="cta-primary">← Return to Logic Interpreter</a>
+      <a href="index.html" class="cta-primary"><span class="arrow">←</span> Return to Logic Interpreter</a>
     </div>
   </div>
 
@@ -836,7 +1014,6 @@
       const pText = p ? 'T' : 'F';
       const qText = q ? 'T' : 'F';
 
-      // Update live symbolic evaluation panel
       document.getElementById('trace-output').innerHTML = `
         <div class="trace-header">
           <div class="trace-dots"><span></span><span></span><span></span></div>
@@ -868,7 +1045,6 @@
         </div>
       `;
 
-      // Highlight matching rows across all truth tables
       document.querySelectorAll('tbody tr').forEach(row => {
         const rowP = row.getAttribute('data-p') === 'true';
         const rowQAttr = row.getAttribute('data-q');
@@ -882,7 +1058,6 @@
       });
     }
 
-    // Initialize on load
     updateSimulator();
   </script>
 </body>
